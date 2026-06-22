@@ -1,0 +1,56 @@
+extends ../layout
+
+block content
+  style.
+    .dataTables_length select {
+      width: 150px !important;
+      min-width: 150px !important;
+    }
+
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2
+      i.fas.fa-arrow-left.me-2
+      | Asset Returns
+    a.btn.btn-primary(href='/return')
+      i.fas.fa-plus.me-2
+      | Return Asset
+  
+  .card
+    .table-responsive
+      table.table.table-striped.table-hover.mb-0(id='returnTable')
+        thead.table-dark
+          tr
+            th Asset ID
+            th Employee
+            th Return Reason
+            th Return Date
+            th Notes
+        tbody
+          if returns && returns.length > 0
+            each ret in returns
+              tr
+                td
+                  strong= ret.asset.assetId
+                td= ret.employee.name
+                td
+                  span.badge.bg-primary= ret.returnReason
+                td= ret.returnDate.toLocaleDateString()
+                td= ret.notes || '-'
+
+block scripts
+  script.
+    $(document).ready(() => {
+      $('#returnTable').DataTable({
+        pageLength: 10,
+        responsive: true,
+        searching: false,
+        lengthChange: true,
+        dom: "<'row'<'col-sm-12 col-md-6'><'col-sm-12 col-md-6 d-flex justify-content-end'l>>" +
+             "<'row'<'col-sm-12'tr>>" +
+             "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+        language: { 
+          emptyTable: 'No returns found',
+          lengthMenu: 'Show _MENU_'
+        }
+      });
+    });

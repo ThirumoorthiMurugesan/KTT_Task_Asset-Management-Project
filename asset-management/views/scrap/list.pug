@@ -1,0 +1,58 @@
+extends ../layout
+
+block content
+  style.
+    .dataTables_length select {
+      width: 150px !important;
+      min-width: 150px !important;
+    }
+
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2
+      i.fas.fa-trash.me-2
+      | Scrapped Assets
+    a.btn.btn-primary(href='/scrap')
+      i.fas.fa-plus.me-2
+      | Scrap Asset
+  
+  .card
+    .table-responsive
+      table.table.table-striped.table-hover.mb-0(id='scrapTable')
+        thead.table-dark
+          tr
+            th Asset ID
+            th Serial Number
+            th Make
+            th Model
+            th Category
+            th Branch
+        tbody
+          if assets && assets.length > 0
+            each asset in assets
+              tr
+                td
+                  strong= asset.assetId
+                td
+                  code= asset.serialNumber
+                td= asset.make
+                td= asset.model
+                td= asset.category ? asset.category.categoryName : '-'
+                td= asset.branch
+
+block scripts
+  script.
+    $(document).ready(() => {
+      $('#scrapTable').DataTable({
+        pageLength: 10,
+        responsive: true,
+        searching: false,
+        lengthChange: true,
+        dom: "<'row'<'col-sm-12 col-md-6'><'col-sm-12 col-md-6 d-flex justify-content-end'l>>" +
+             "<'row'<'col-sm-12'tr>>" +
+             "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+        language: { 
+          emptyTable: 'No scrapped assets found',
+          lengthMenu: 'Show _MENU_'
+        }
+      });
+    });

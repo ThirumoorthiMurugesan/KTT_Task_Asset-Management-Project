@@ -1,0 +1,65 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-8
+      .card
+        .card-header.bg-success.text-white
+          h4.mb-0
+            i.fas.fa-arrow-right.me-2
+            | Issue Asset to Employee
+        
+        .card-body
+          form#issueForm
+            .mb-3
+              label.form-label Select Employee
+              select.form-select#employeeSelect(name='employeeId' required)
+                option(value='') Select an Employee
+                each emp in employees
+                  option(value=emp.employeeId)= emp.name + ' (' + emp.employeeId + ')'
+            
+            .mb-3
+              label.form-label Select Asset
+              select.form-select#assetSelect(name='assetId' required)
+                option(value='') Select an Asset (In Stock Only)
+                each ast in assets
+                  option(value=ast.assetId)= ast.assetId + ' - ' + ast.make + ' ' + ast.model
+            
+            .mb-3
+              label.form-label Issue Date
+              input.form-control(type='date' name='issueDate' required)
+            
+            .mb-3
+              label.form-label Notes
+              textarea.form-control(name='notes' rows='3' placeholder='Optional notes...')
+            
+            .d-grid.gap-2.d-md-flex
+              button.btn.btn-success(type='submit')
+                i.fas.fa-check.me-2
+                | Issue Asset
+              a.btn.btn-secondary(href='/dashboard')
+                i.fas.fa-arrow-left.me-2
+                | Cancel
+
+block scripts
+  script.
+    $('#issueForm').on('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData);
+      
+      fetch('/issue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          window.location.href = '/issue/stock';
+        } else {
+          showErrorMessage(d.message || 'An error occurred');
+        }
+      })
+      .catch(() => showErrorMessage('An error occurred. Please try again.'));
+    });

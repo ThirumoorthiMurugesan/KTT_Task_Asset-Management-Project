@@ -1,0 +1,132 @@
+extends ../layout
+
+block content
+  style.
+    .dataTables_length select {
+      width: 150px !important;
+      min-width: 150px !important;
+    }
+
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2
+      i.fas.fa-box.me-2
+      | Asset Master
+    a.btn.btn-primary(href='/assets/add')
+      i.fas.fa-plus.me-2
+      | Add Asset
+  
+  .card
+    .card-body
+      .row.mb-3
+        .col-md-6
+          .input-group
+            select.form-select(id='searchType' name='searchType')
+              option(value='assetId' selected=searchType=='assetId') Asset ID
+              option(value='serialNumber' selected=searchType=='serialNumber') Serial Number
+              option(value='make' selected=searchType=='make') Make
+              option(value='model' selected=searchType=='model') Model
+            input.form-control(type='text' id='searchVal' placeholder='Search by ID, Serial, Make or Model...' value=search)
+            button.btn.btn-outline-primary(type='button' onclick='search()')
+              i.fas.fa-search
+        
+        .col-md-3
+          select.form-select(id='categoryFilter' name='category' onchange='applyFilters()')
+            option(value='') All Categories
+            each cat in categories
+              option(value=cat.categoryId selected=cat.categoryId==category)= cat.categoryName
+        
+        .col-md-3
+          select.form-select(id='statusFilter' name='status' onchange='applyFilters()')
+            option(value='all' selected=status=='all'||status=='') All Status
+            option(value='In Stock' selected=status=='In Stock') In Stock
+            option(value='Issued' selected=status=='Issued') Issued
+            option(value='Repair' selected=status=='Repair') Repair
+            option(value='Scrapped' selected=status=='Scrapped') Scrapped
+  
+  .card.mt-3
+    .table-responsive
+      table.table.table-striped.table-hover.mb-0(id='assetTable')
+        thead.table-dark
+          tr
+            th Asset ID
+            th Serial Number
+            th Category
+            th Make
+            th Model
+            th Branch
+            th Price
+            th Status
+            th Actions
+        tbody
+          if assets && assets.length > 0
+            each asset in assets
+              tr
+                td
+                  strong= asset.assetId
+                td= asset.serialNumber
+                td= asset.category.categoryName
+                td= asset.make
+                td= asset.model
+                td= asset.branch
+                td Rs. #{asset.purchasePrice}
+                td
+                  if asset.status === 'In Stock'
+                    span.badge.bg-success= asset.status
+                  else if asset.status === 'Issued'
+                    span.badge.bg-warning= asset.status
+                  else if asset.status === 'Repair'
+                    span.badge.bg-danger= asset.status
+                  else
+                    span.badge.bg-secondary= asset.status
+                td
+                  a.btn.btn-sm.btn-info(href='/assets/view/' + asset.assetId)
+                    i.fas.fa-eye
+                  a.btn.btn-sm.btn-warning(href='/assets/edit/' + asset.assetId)
+                    i.fas.fa-edit
+                  button.btn.btn-sm.btn-danger(onclick='deleteAsset("' + asset.assetId + '")')
+                    i.fas.fa-trash
+
+block scripts
+  script.
+    function deleteAsset(id) {
+      if (confirm('Are you sure you want to delete this asset?')) {
+        fetch('/assets/delete/' + id, { method: 'POST' })
+          .then(r => r.json())
+          .then(d => {
+            if (d.success) {
+              location.reload();
+            } else {
+              showErrorMessage(d.message || 'An error occurred');
+            }
+          });
+      }
+    }
+    
+    function search() {
+      const type = document.getElementById('searchType').value;
+      const val = document.getElementById('searchVal').value;
+      const category = document.getElementById('categoryFilter').value;
+      const status = document.getElementById('statusFilter').value;
+      window.location.href = '/assets?search=' + val + '&searchType=' + type + '&category=' + category + '&status=' + status;
+    }
+    
+    function applyFilters() {
+      search();
+    }
+    
+    $(document).ready(() => {
+      $('#assetTable').DataTable({
+        pageLength: 10,
+        responsive: true,
+        searching: false,
+        lengthChange: true,
+        dom: "<'row'<'col-sm-12 col-md-6'><'col-sm-12 col-md-6 d-flex justify-content-end'l>>" +
+             "<'row'<'col-sm-12'tr>>" +
+             "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+        columnDefs: [{ orderable: false, targets: -1 }],
+        language: { 
+          emptyTable: 'No assets found',
+          lengthMenu: 'Show _MENU_'
+        }
+      });
+    });

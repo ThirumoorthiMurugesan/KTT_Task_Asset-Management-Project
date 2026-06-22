@@ -1,0 +1,83 @@
+extends ../layout
+
+block content
+  style.
+    .dataTables_length select {
+      width: 150px !important;
+      min-width: 150px !important;
+    }
+
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2
+      i.fas.fa-history.me-2
+      | Asset History
+  
+  .card
+    .card-body
+      form#searchForm(action='/history' method='GET')
+        .row.mb-3
+          .col-md-8.d-flex
+            input.form-control.me-2(type='text' name='search' placeholder='Search by Asset ID' value=search)
+            button.btn.btn-outline-primary(type='submit')
+              i.fas.fa-search
+          
+          .col-md-4
+            select.form-select(name='action' onchange='document.getElementById("searchForm").submit()')
+              option(value='') All Actions
+              option(value='Purchased' selected=action=='Purchased') Purchased
+              option(value='Issued' selected=action=='Issued') Issued
+              option(value='Returned' selected=action=='Returned') Returned
+              option(value='Repair' selected=action=='Repair') Repair
+              option(value='Scrapped' selected=action=='Scrapped') Scrapped
+  
+  .card.mt-3
+    .table-responsive
+      table.table.table-striped.table-hover.mb-0(id='historyTable')
+        thead.table-dark
+          tr
+            th Asset ID
+            th Action
+            th Employee
+            th Action Date
+            th Description
+            th Remarks
+        tbody
+          if history && history.length > 0
+            each h in history
+              tr
+                td
+                  strong= h.asset.assetId
+                td
+                  span.badge
+                    if h.action === 'Purchased'
+                      span.badge.bg-primary= h.action
+                    else if h.action === 'Issued'
+                      span.badge.bg-warning= h.action
+                    else if h.action === 'Returned'
+                      span.badge.bg-info= h.action
+                    else if h.action === 'Repair'
+                      span.badge.bg-danger= h.action
+                    else
+                      span.badge.bg-secondary= h.action
+                td= h.employee ? h.employee.name : '-'
+                td= h.actionDate.toLocaleDateString()
+                td= h.description || '-'
+                td= h.remarks || '-'
+
+block scripts
+  script.
+    $(document).ready(() => {
+      $('#historyTable').DataTable({
+        pageLength: 10,
+        responsive: true,
+        searching: false,
+        lengthChange: true,
+        dom: "<'row'<'col-sm-12 col-md-6'><'col-sm-12 col-md-6 d-flex justify-content-end'l>>" +
+             "<'row'<'col-sm-12'tr>>" +
+             "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+        language: { 
+          emptyTable: 'No history records found',
+          lengthMenu: 'Show _MENU_'
+        }
+      });
+    });

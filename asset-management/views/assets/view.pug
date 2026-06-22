@@ -1,0 +1,105 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-10
+      .card
+        .card-header.bg-info.text-white
+          h4.mb-0
+            i.fas.fa-box.me-2
+            | Asset Details - #{asset.assetId}
+        
+        .card-body
+          .row.mb-4
+            .col-md-3
+              p
+                strong Serial Number:
+                br
+                code= asset.serialNumber
+            
+            .col-md-3
+              p
+                strong Category:
+                br
+                | #{asset.category.categoryName}
+            
+            .col-md-3
+              p
+                strong Status:
+                br
+                if asset.status === 'In Stock'
+                  span.badge.bg-success.fs-6= asset.status
+                else if asset.status === 'Issued'
+                  span.badge.bg-warning.fs-6= asset.status
+                else if asset.status === 'Repair'
+                  span.badge.bg-danger.fs-6= asset.status
+                else
+                  span.badge.bg-secondary.fs-6= asset.status
+            
+            .col-md-3
+              p
+                strong Branch:
+                br
+                | #{asset.branch}
+          
+          .row.mb-4
+            .col-md-3
+              p
+                strong Make:
+                br
+                | #{asset.make}
+            
+            .col-md-3
+              p
+                strong Model:
+                br
+                | #{asset.model}
+            
+            .col-md-3
+              p
+                strong Vendor:
+                br
+                | #{asset.vendor}
+            
+            .col-md-3
+              p
+                strong Purchase Date:
+                br
+                | #{asset.purchaseDate.toLocaleDateString()}
+          
+          .row.mb-4
+            .col-md-4
+              p
+                strong Purchase Price:
+                br
+                h5.text-success Rs. #{asset.purchasePrice}
+          
+          hr
+          
+          if asset.history && asset.history.length > 0
+            h5.mb-3
+              i.fas.fa-history.me-2
+              | Asset History
+            
+            .list-group
+              each hist in asset.history
+                .list-group-item
+                  .d-flex.justify-content-between.align-items-start
+                    div
+                      h6.mb-1
+                        span.badge.bg-primary= hist.action
+                      p.mb-1
+                        small= hist.description
+                      if hist.remarks
+                        small.text-muted= hist.remarks
+                    small.text-muted= hist.actionDate.toLocaleDateString()
+          
+          hr
+          
+          .d-grid.gap-2.d-md-flex
+            a.btn.btn-warning(href='/assets/edit/' + asset.assetId)
+              i.fas.fa-edit.me-2
+              | Edit
+            a.btn.btn-secondary(href='/assets')
+              i.fas.fa-arrow-left.me-2
+              | Back

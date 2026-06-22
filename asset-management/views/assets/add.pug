@@ -1,0 +1,96 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-8
+      .card
+        .card-header.bg-primary.text-white
+          h4.mb-0
+            i.fas.fa-plus.me-2
+            | Add Asset
+        
+        .card-body
+          form#assetForm
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label Asset ID
+                  input.form-control(type='text' name='assetId' value=assetId readonly)
+            
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label Serial Number
+                  input.form-control(type='text' name='serialNumber' placeholder='SN123456' required)
+              
+              .col-md-6
+                .mb-3
+                  label.form-label Category
+                  select.form-select(name='categoryId' required)
+                    option(value='') Select Category
+                    each cat in categories
+                      option(value=cat.categoryId)= cat.categoryName
+            
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label Make
+                  input.form-control(type='text' name='make' placeholder='Dell' required)
+              
+              .col-md-6
+                .mb-3
+                  label.form-label Model
+                  input.form-control(type='text' name='model' placeholder='Inspiron 15' required)
+            
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label Purchase Date
+                  input.form-control(type='date' name='purchaseDate' required)
+              
+              .col-md-6
+                .mb-3
+                  label.form-label Purchase Price
+                  input.form-control(type='number' name='purchasePrice' step='0.01' placeholder='0.00' required)
+            
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label Vendor
+                  input.form-control(type='text' name='vendor' placeholder='Vendor Name' required)
+              
+              .col-md-6
+                .mb-3
+                  label.form-label Branch
+                  input.form-control(type='text' name='branch' placeholder='Head Office' required)
+            
+            .d-grid.gap-2.d-md-flex
+              button.btn.btn-primary(type='submit')
+                i.fas.fa-save.me-2
+                | Save Asset
+              a.btn.btn-secondary(href='/assets')
+                i.fas.fa-arrow-left.me-2
+                | Cancel
+
+block scripts
+  script.
+    $('#assetForm').on('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData);
+      
+      fetch('/assets/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          window.location.href = '/assets';
+        } else {
+          showErrorMessage(d.message || 'An error occurred');
+        }
+      })
+      .catch(() => showErrorMessage('An error occurred. Please try again.'));
+    });

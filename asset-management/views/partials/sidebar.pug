@@ -1,0 +1,51 @@
+.bg-light.border-right.p-3.sticky-top(style='height: calc(100vh - 60px); overflow-y: auto;')
+  .nav.flex-column.nav-pills
+    h5.mb-3.text-dark
+      i.fas.fa-bars.me-2
+      | Menu
+    
+    a.nav-link(href='/dashboard')
+      i.fas.fa-chart-line.me-2
+      | Dashboard
+    
+    hr.my-2
+    
+    h6.text-muted.px-3.small Masters
+    
+    a.nav-link(href='/employees')
+      i.fas.fa-users.me-2
+      | Employee Master
+    
+    a.nav-link(href='/categories')
+      i.fas.fa-list.me-2
+      | Asset Category
+    
+    a.nav-link(href='/assets')
+      i.fas.fa-box.me-2
+      | Asset Master
+    
+    hr.my-2
+    
+    h6.text-muted.px-3.small Operations
+    
+    a.nav-link(href='/issue/stock')
+      i.fas.fa-warehouse.me-2
+      | Stock View
+    
+    a.nav-link(href='/issue')
+      i.fas.fa-arrow-right.me-2
+      | Issue Asset
+    
+    a.nav-link(href='/return/list')
+      i.fas.fa-arrow-left.me-2
+      | Return Asset
+    
+    a.nav-link(href='/scrap/list')
+      i.fas.fa-trash.me-2
+      | Scrap Asset
+    
+    hr.my-2
+    
+    a.nav-link(href='/history')
+      i.fas.fa-history.me-2
+      | Asset History

@@ -1,0 +1,72 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-6
+      .card
+        .card-header.bg-info.text-white
+          h4.mb-0
+            i.fas.fa-user.me-2
+            | Employee Details
+        
+        .card-body
+          .row.mb-3
+            .col-md-6
+              p
+                strong Employee ID:
+                br
+                | #{employee.employeeId}
+            .col-md-6
+              p
+                strong Status:
+                br
+                if employee.status === 'Active'
+                  span.badge.bg-success Active
+                else
+                  span.badge.bg-danger Inactive
+          
+          .row.mb-3
+            .col-md-6
+              p
+                strong Name:
+                br
+                | #{employee.name}
+            .col-md-6
+              p
+                strong Email:
+                br
+                | #{employee.email}
+          
+          .row.mb-3
+            .col-md-6
+              p
+                strong Phone:
+                br
+                | #{employee.phone}
+            .col-md-6
+              p
+                strong Department:
+                br
+                | #{employee.department}
+          
+          .row.mb-3
+            .col-md-6
+              p
+                strong Designation:
+                br
+                | #{employee.designation}
+            .col-md-6
+              p
+                strong Branch:
+                br
+                | #{employee.branch}
+          
+          hr
+          
+          .d-grid.gap-2.d-md-flex
+            a.btn.btn-warning(href='/employees/edit/' + employee.employeeId)
+              i.fas.fa-edit.me-2
+              | Edit
+            a.btn.btn-secondary(href='/employees')
+              i.fas.fa-arrow-left.me-2
+              | Back

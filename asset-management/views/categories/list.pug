@@ -1,0 +1,82 @@
+extends ../layout
+
+block content
+  style.
+    .dataTables_length select {
+      width: 150px !important;
+      min-width: 150px !important;
+    }
+
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2
+      i.fas.fa-list.me-2
+      | Asset Category Master
+    a.btn.btn-primary(href='/categories/add')
+      i.fas.fa-plus.me-2
+      | Add Category
+  
+  .card
+    .card-body
+      form#searchForm(action='/categories' method='GET')
+        .row.mb-3
+          .col-12
+            .input-group
+              input.form-control(type='text' name='search' placeholder='Search categories...' value=search)
+              button.btn.btn-outline-primary(type='submit')
+                i.fas.fa-search
+  
+  .card.mt-3
+    .table-responsive
+      table.table.table-striped.table-hover.mb-0(id='categoryTable')
+        thead.table-dark
+          tr
+            th ID
+            th Category Name
+            th Description
+            th Actions
+        tbody
+          if categories && categories.length > 0
+            each category in categories
+              tr
+                td= category.categoryId
+                td
+                  strong= category.categoryName
+                td= category.description || '-'
+                td
+                  a.btn.btn-sm.btn-warning(href='/categories/edit/' + category.categoryId)
+                    i.fas.fa-edit
+                  button.btn.btn-sm.btn-danger(onclick='deleteCategory(' + category.categoryId + ')')
+                    i.fas.fa-trash
+
+block scripts
+  script.
+    function deleteCategory(id) {
+      if (confirm('Are you sure you want to delete this category?')) {
+        fetch('/categories/delete/' + id, { method: 'POST' })
+          .then(r => r.json())
+          .then(d => {
+            if (d.success) {
+              location.reload();
+            } else {
+              showErrorMessage(d.message || 'An error occurred');
+            }
+          });
+      }
+    }
+    
+    $(document).ready(() => {
+      $('#categoryTable').DataTable({
+        pageLength: 10,
+        responsive: true,
+        searching: false,
+        lengthChange: true,
+        dom: "<'row'<'col-sm-12 col-md-6'><'col-sm-12 col-md-6 d-flex justify-content-end'l>>" +
+             "<'row'<'col-sm-12'tr>>" +
+             "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+        columnDefs: [{ orderable: false, targets: -1 }],
+        language: { 
+          emptyTable: 'No categories found',
+          lengthMenu: 'Show _MENU_'
+        }
+      });
+    });

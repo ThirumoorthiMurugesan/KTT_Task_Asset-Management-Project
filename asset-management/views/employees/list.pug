@@ -1,0 +1,103 @@
+extends ../layout
+
+block content
+  style.
+    .dataTables_length select {
+      width: 150px !important;
+      min-width: 150px !important;
+    }
+
+  .d-flex.justify-content-between.align-items-center.mb-4
+    h2
+      i.fas.fa-users.me-2
+      | Employee Master
+    a.btn.btn-primary(href='/employees/add')
+      i.fas.fa-plus.me-2
+      | Add Employee
+  
+  .card
+    .card-body
+      form#searchForm(action='/employees' method='GET')
+        .row.mb-3
+          .col-md-8.d-flex
+            input.form-control.me-2(type='text' name='search' placeholder='Search by ID, Name, or Email' value=search)
+            button.btn.btn-outline-primary(type='submit')
+              i.fas.fa-search
+          
+          .col-md-4
+            select.form-select(name='status' onchange='document.getElementById("searchForm").submit()')
+              option(value='') All Status
+              option(value='Active' selected=status=='Active') Active
+              option(value='Inactive' selected=status=='Inactive') Inactive
+  
+  .card.mt-3
+    .table-responsive
+      table.table.table-striped.table-hover.mb-0(id='employeeTable')
+        thead.table-dark
+          tr
+            th Employee ID
+            th Name
+            th Email
+            th Phone
+            th Department
+            th Designation
+            th Branch
+            th Status
+            th Actions
+        tbody
+          if employees && employees.length > 0
+            each employee in employees
+              tr
+                td
+                  strong= employee.employeeId
+                td= employee.name
+                td= employee.email
+                td= employee.phone
+                td= employee.department
+                td= employee.designation
+                td= employee.branch
+                td
+                  if employee.status === 'Active'
+                    span.badge.bg-success Active
+                  else
+                    span.badge.bg-danger Inactive
+                td
+                  a.btn.btn-sm.btn-info(href='/employees/view/' + employee.employeeId)
+                    i.fas.fa-eye
+                  a.btn.btn-sm.btn-warning(href='/employees/edit/' + employee.employeeId)
+                    i.fas.fa-edit
+                  button.btn.btn-sm.btn-danger(onclick='deleteEmployee("' + employee.employeeId + '")')
+                    i.fas.fa-trash
+
+block scripts
+  script.
+    function deleteEmployee(id) {
+      if (confirm('Are you sure you want to delete this employee?')) {
+        fetch('/employees/delete/' + id, { method: 'POST' })
+          .then(r => r.json())
+          .then(d => {
+            if (d.success) {
+              location.reload();
+            } else {
+              showErrorMessage(d.message || 'An error occurred');
+            }
+          });
+      }
+    }
+    
+    $(document).ready(() => {
+      $('#employeeTable').DataTable({
+        pageLength: 10,
+        responsive: true,
+        searching: false,
+        lengthChange: true,
+        dom: "<'row'<'col-sm-12 col-md-6'><'col-sm-12 col-md-6 d-flex justify-content-end'l>>" +
+             "<'row'<'col-sm-12'tr>>" +
+             "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+        columnDefs: [{ orderable: false, targets: -1 }],
+        language: { 
+          emptyTable: 'No employees found',
+          lengthMenu: 'Show _MENU_'
+        }
+      });
+    });

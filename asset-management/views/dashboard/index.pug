@@ -1,0 +1,53 @@
+extends ../layout
+
+block content
+  .row
+    .col-md-6.col-lg-3.mb-4
+      .card.border-primary.h-100
+        .card-body.text-center
+          i.fas.fa-users.text-primary.fs-1.mb-3
+          h5.card-title Employees
+          h3.text-primary= totalEmployees
+    
+    .col-md-6.col-lg-3.mb-4
+      .card.border-info.h-100
+        .card-body.text-center
+          i.fas.fa-box.text-info.fs-1.mb-3
+          h5.card-title Total Assets
+          h3.text-info= totalAssets
+    
+    .col-md-6.col-lg-3.mb-4
+      .card.border-success.h-100
+        .card-body.text-center
+          i.fas.fa-warehouse.text-success.fs-1.mb-3
+          h5.card-title Assets In Stock
+          h3.text-success= assetsInStock
+    
+    .col-md-6.col-lg-3.mb-4
+      .card.border-warning.h-100
+        .card-body.text-center
+          i.fas.fa-arrow-right.text-warning.fs-1.mb-3
+          h5.card-title Issued Assets
+          h3.text-warning= issuedAssets
+  
+  .row.mt-4
+    .col-md-6.col-lg-3.mb-4
+      .card.border-danger.h-100
+        .card-body.text-center
+          i.fas.fa-tools.text-danger.fs-1.mb-3
+          h5.card-title Under Repair
+          h3.text-danger= assetsUnderRepair
+    
+    .col-md-6.col-lg-3.mb-4
+      .card.border-secondary.h-100
+        .card-body.text-center
+          i.fas.fa-trash.text-secondary.fs-1.mb-3
+          h5.card-title Scrapped Assets
+          h3.text-secondary= scrappedAssets
+    
+    .col-md-6.col-lg-3.mb-4
+      .card.border-dark.h-100
+        .card-body.text-center
+          i.fas.fa-dollar-sign.text-dark.fs-1.mb-3
+          h5.card-title Stock Value
+          h3.text-dark Rs. #{stockValue}

@@ -1,0 +1,89 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-8
+      .card
+        .card-header.bg-primary.text-white
+          h4.mb-0
+            i.fas.fa-history.me-2
+            | Asset Timeline - #{asset.assetId}
+        
+        .card-body
+          if history && history.length > 0
+            .timeline
+              each item, index in history
+                .timeline-item
+                  .timeline-marker
+                    i.fas.fa-circle
+                  .timeline-content
+                    h6.mb-1
+                      span.badge
+                        if item.action === 'Purchased'
+                          span.badge.bg-success= item.action
+                        else if item.action === 'Issued'
+                          span.badge.bg-warning= item.action
+                        else if item.action === 'Returned'
+                          span.badge.bg-info= item.action
+                        else if item.action === 'Repair'
+                          span.badge.bg-danger= item.action
+                        else
+                          span.badge.bg-secondary= item.action
+                      
+                      small.text-muted.ms-2= item.actionDate.toLocaleDateString()
+                    
+                    p.mb-1= item.description
+                    
+                    if item.remarks
+                      small.text-muted.d-block Remarks: #{item.remarks}
+                    
+                    if item.employee
+                      small.text-muted.d-block Employee: #{item.employee.name}
+          else
+            p.text-center.text-muted No history records found
+        
+        .card-footer
+          a.btn.btn-secondary(href='/assets/view/' + asset.assetId)
+            i.fas.fa-arrow-left.me-2
+            | Back to Asset
+
+block styles
+  style.
+    .timeline {
+      position: relative;
+      padding: 20px 0;
+    }
+    
+    .timeline-item {
+      display: flex;
+      margin-bottom: 30px;
+      position: relative;
+    }
+    
+    .timeline-marker {
+      width: 50px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    
+    .timeline-marker i {
+      color: #007bff;
+      font-size: 20px;
+    }
+    
+    .timeline-item:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 24px;
+      top: 40px;
+      height: 30px;
+      width: 2px;
+      background-color: #dee2e6;
+    }
+    
+    .timeline-content {
+      flex: 1;
+      padding: 10px 20px;
+      background-color: #f8f9fa;
+      border-radius: 5px;
+    }

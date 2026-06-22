@@ -1,0 +1,77 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-6
+      .card
+        .card-header.bg-warning.text-dark
+          h4.mb-0
+            i.fas.fa-edit.me-2
+            | Edit Employee
+        
+        .card-body
+          form#employeeForm
+            .mb-3
+              label.form-label Employee ID
+              input.form-control(type='text' name='employeeId' value=employee.employeeId readonly)
+            
+            .mb-3
+              label.form-label Name
+              input.form-control(type='text' name='name' value=employee.name required)
+            
+            .mb-3
+              label.form-label Email
+              input.form-control(type='email' name='email' value=employee.email required)
+            
+            .mb-3
+              label.form-label Phone
+              input.form-control(type='tel' name='phone' value=employee.phone required)
+            
+            .mb-3
+              label.form-label Department
+              input.form-control(type='text' name='department' value=employee.department required)
+            
+            .mb-3
+              label.form-label Designation
+              input.form-control(type='text' name='designation' value=employee.designation required)
+            
+            .mb-3
+              label.form-label Branch
+              input.form-control(type='text' name='branch' value=employee.branch required)
+            
+            .mb-3
+              label.form-label Status
+              select.form-select(name='status' required)
+                option(value='Active' selected=employee.status=='Active') Active
+                option(value='Inactive' selected=employee.status=='Inactive') Inactive
+            
+            .d-grid.gap-2.d-md-flex
+              button.btn.btn-warning(type='submit')
+                i.fas.fa-save.me-2
+                | Update Employee
+              a.btn.btn-secondary(href='/employees')
+                i.fas.fa-arrow-left.me-2
+                | Cancel
+
+block scripts
+  script.
+    $('#employeeForm').on('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData);
+      
+      fetch('/employees/edit/#{employee.employeeId}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          window.location.href = '/employees';
+        } else {
+          showErrorMessage(d.message || 'An error occurred');
+        }
+      })
+      .catch(() => showErrorMessage('An error occurred. Please try again.'));
+    });

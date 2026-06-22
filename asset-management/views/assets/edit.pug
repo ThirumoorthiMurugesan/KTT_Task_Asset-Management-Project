@@ -1,0 +1,102 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-8
+      .card
+        .card-header.bg-warning.text-dark
+          h4.mb-0
+            i.fas.fa-edit.me-2
+            | Edit Asset
+        
+        .card-body
+          form#assetForm
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label Asset ID
+                  input.form-control(type='text' name='assetId' value=asset.assetId readonly)
+            
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label Serial Number
+                  input.form-control(type='text' name='serialNumber' value=asset.serialNumber required)
+              
+              .col-md-6
+                .mb-3
+                  label.form-label Category
+                  select.form-select(name='categoryId' required)
+                    each cat in categories
+                      option(value=cat.categoryId selected=cat.categoryId==asset.categoryId)= cat.categoryName
+            
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label Make
+                  input.form-control(type='text' name='make' value=asset.make required)
+              
+              .col-md-6
+                .mb-3
+                  label.form-label Model
+                  input.form-control(type='text' name='model' value=asset.model required)
+            
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label Purchase Date
+                  input.form-control(type='date' name='purchaseDate' value=asset.purchaseDate.toISOString().split('T')[0] required)
+              
+              .col-md-6
+                .mb-3
+                  label.form-label Purchase Price
+                  input.form-control(type='number' name='purchasePrice' step='0.01' value=asset.purchasePrice required)
+            
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label Vendor
+                  input.form-control(type='text' name='vendor' value=asset.vendor required)
+              
+              .col-md-6
+                .mb-3
+                  label.form-label Branch
+                  input.form-control(type='text' name='branch' value=asset.branch required)
+            
+            .mb-3
+              label.form-label Status
+              select.form-select(name='status' required)
+                option(value='In Stock' selected=asset.status=='In Stock') In Stock
+                option(value='Repair' selected=asset.status=='Repair') Repair
+                option(value='Scrapped' selected=asset.status=='Scrapped') Scrapped
+            
+            .d-grid.gap-2.d-md-flex
+              button.btn.btn-warning(type='submit')
+                i.fas.fa-save.me-2
+                | Update Asset
+              a.btn.btn-secondary(href='/assets')
+                i.fas.fa-arrow-left.me-2
+                | Cancel
+
+block scripts
+  script.
+    $('#assetForm').on('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData);
+      
+      fetch('/assets/edit/#{asset.assetId}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          window.location.href = '/assets';
+        } else {
+          showErrorMessage(d.message || 'An error occurred');
+        }
+      })
+      .catch(() => showErrorMessage('An error occurred. Please try again.'));
+    });

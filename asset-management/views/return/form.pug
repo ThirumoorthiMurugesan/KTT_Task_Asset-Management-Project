@@ -1,0 +1,68 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-8
+      .card
+        .card-header.bg-info.text-white
+          h4.mb-0
+            | Return Asset
+        
+        .card-body
+          form#returnForm
+            .mb-3
+              label.form-label Select Issued Asset
+              select.form-select(name='issueId' required)
+                option(value='') Select an Asset to Return
+                each issue in issuedAssets
+                  option(value=issue.issueId)
+                    = issue.asset.assetId + ' (' + issue.asset.serialNumber + ') - ' + issue.employee.name
+            
+            .mb-3
+              label.form-label Return Date
+              input.form-control(type='date' name='returnDate' required)
+            
+            .mb-3
+              label.form-label Return Reason
+              select.form-select(name='returnReason' required)
+                option(value='') Select a Reason
+                option(value='Upgrade') Upgrade
+                option(value='Repair') Repair
+                option(value='Resignation') Resignation
+                option(value='Replacement') Replacement
+                option(value='Other') Other
+            
+            .mb-3
+              label.form-label Notes
+              textarea.form-control(name='notes' rows='3' placeholder='Optional notes...')
+            
+            .d-grid.gap-2.d-md-flex
+              button.btn.btn-info(type='submit')
+                i.fas.fa-check.me-2
+                | Return Asset
+              a.btn.btn-secondary(href='/dashboard')
+                i.fas.fa-arrow-left.me-2
+                | Cancel
+
+block scripts
+  script.
+    $('#returnForm').on('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData);
+      
+      fetch('/return', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          window.location.href = '/return/list';
+        } else {
+          showErrorMessage(d.message || 'An error occurred');
+        }
+      })
+      .catch(() => showErrorMessage('An error occurred. Please try again.'));
+    });

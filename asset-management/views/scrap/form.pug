@@ -1,0 +1,63 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-8
+      .card
+        .card-header.bg-danger.text-white
+          h4.mb-0
+            i.fas.fa-trash.me-2
+            | Scrap Asset
+        
+        .card-body
+          form#scrapForm
+            .mb-3
+              label.form-label Select Asset
+              select.form-select(name='assetId' required)
+                option(value='') Select an Asset
+                each ast in assets
+                  option(value=ast.assetId)
+                    = ast.assetId + ' - ' + ast.make + ' ' + ast.model + ' (' + ast.status + ')'
+            
+            .mb-3
+              label.form-label Scrap Date
+              input.form-control(type='date' name='scrapDate' required)
+            
+            .mb-3
+              label.form-label Scrap Reason
+              input.form-control(type='text' name='scrapReason' placeholder='Reason for scrapping...' required)
+            
+            .mb-3
+              label.form-label Notes
+              textarea.form-control(name='notes' rows='3' placeholder='Optional notes...')
+            
+            .d-grid.gap-2.d-md-flex
+              button.btn.btn-danger(type='submit')
+                i.fas.fa-trash.me-2
+                | Scrap Asset
+              a.btn.btn-secondary(href='/dashboard')
+                i.fas.fa-arrow-left.me-2
+                | Cancel
+
+block scripts
+  script.
+    $('#scrapForm').on('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData);
+      
+      fetch('/scrap', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          window.location.href = '/scrap/list';
+        } else {
+          showErrorMessage(d.message || 'An error occurred');
+        }
+      })
+      .catch(() => showErrorMessage('An error occurred. Please try again.'));
+    });

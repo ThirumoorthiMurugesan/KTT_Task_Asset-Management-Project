@@ -1,0 +1,51 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-lg-6
+      .card
+        .card-header.bg-warning.text-dark
+          h4.mb-0
+            i.fas.fa-edit.me-2
+            | Edit Category
+        
+        .card-body
+          form#categoryForm
+            .mb-3
+              label.form-label Category Name
+              input.form-control(type='text' name='categoryName' value=category.categoryName required)
+            
+            .mb-3
+              label.form-label Description
+              textarea.form-control(name='description' rows='3')= category.description
+            
+            .d-grid.gap-2.d-md-flex
+              button.btn.btn-warning(type='submit')
+                i.fas.fa-save.me-2
+                | Update Category
+              a.btn.btn-secondary(href='/categories')
+                i.fas.fa-arrow-left.me-2
+                | Cancel
+
+block scripts
+  script.
+    $('#categoryForm').on('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData);
+      
+      fetch('/categories/edit/#{category.categoryId}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          window.location.href = '/categories';
+        } else {
+          showErrorMessage(d.message || 'An error occurred');
+        }
+      })
+      .catch(() => showErrorMessage('An error occurred. Please try again.'));
+    });
